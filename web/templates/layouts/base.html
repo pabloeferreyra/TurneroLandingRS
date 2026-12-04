@@ -1,0 +1,22 @@
+{{define "layout"}}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turnero | Tu consultorio, mejor organizado</title>
+  <meta name="description" content="Gestioná turnos, pacientes y consultas desde una única plataforma con Turnero, de Rincon Software.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Turnero | Tu consultorio, mejor organizado">
+  <meta property="og:description" content="Más tiempo para tus pacientes. Menos tiempo administrando.">
+  <meta name="theme-color" content="#102b46">
+  <link rel="icon" href="/static/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  {{template "header" .}}
+  <main id="contenido">{{template "home" .}}</main>
+  {{template "footer" .}}
+</body>
+</html>{{end}}

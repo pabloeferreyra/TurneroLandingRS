@@ -1,0 +1,86 @@
+{{define "home"}}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-dot"></span> SOFTWARE PARA CONSULTORIOS</p>
+      <h1>Tu consultorio,<br><em>mejor organizado.</em></h1>
+      <p class="hero-lead">Más tiempo para tus pacientes.<br>Menos tiempo administrando.</p>
+      <p class="hero-description">Gestioná turnos, pacientes y consultas desde una única plataforma. Simplificá tu rutina con herramientas pensadas para el trabajo diario de tu consultorio.</p>
+      <div class="actions">
+        {{if .DemoURL}}<a class="button button-primary" href="{{.DemoURL}}">Probar demo gratuita <span aria-hidden="true">↗</span></a>{{else}}<a class="button button-primary" href="#demo">Probar demo gratuita <span aria-hidden="true">↗</span></a>{{end}}
+        {{if .ContactURL}}<a class="button button-outline" href="{{.ContactURL}}">Solicitar implementación <span aria-hidden="true">→</span></a>{{else}}<a class="button button-outline" href="#contacto">Solicitar implementación <span aria-hidden="true">→</span></a>{{end}}
+      </div>
+      <p class="hero-note"><span aria-hidden="true">✳</span> Pensado para profesionales y consultorios pequeños.</p>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="visual-caption"><span>UNA FORMA MÁS SIMPLE DE ORGANIZARTE</span><span>01 / 05</span></div>
+      <div class="app-window">
+        <div class="app-top"><span class="app-logo">t<span>.</span></span><span>turnero</span><span class="app-top-right">● &nbsp; ● &nbsp; ●</span></div>
+        <div class="app-body">
+          <div class="app-sidebar"><span class="sidebar-title">MI CONSULTORIO</span><span class="sidebar-active">▦ &nbsp; Agenda</span><span>♙ &nbsp; Pacientes</span><span>☰ &nbsp; Consultas</span></div>
+          <div class="app-content">
+            <div class="app-heading"><div><small>MI ESPACIO</small><strong>Agenda</strong></div><span class="app-add">+ Nuevo turno</span></div>
+            <div class="calendar-label"><span>Tu semana</span><span>‹ &nbsp; ›</span></div>
+            <div class="calendar">
+              <span></span><b>LUN</b><b>MAR</b><b>MIÉ</b><b>JUE</b><b>VIE</b>
+              <small>09:00</small><i class="slot blue"></i><i></i><i class="slot mint"></i><i></i><i class="slot blue"></i>
+              <small>10:00</small><i></i><i class="slot blue"></i><i></i><i class="slot blue"></i><i></i>
+              <small>11:00</small><i class="slot mint"></i><i></i><i class="slot blue"></i><i></i><i class="slot mint"></i>
+              <small>12:00</small><i></i><i class="slot mint"></i><i></i><i class="slot blue"></i><i></i>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="visual-bottom"><span>●</span> Todo en un solo lugar <span>✳</span></div>
+    </div>
+  </div>
+  <div class="container hero-index"><span>DISEÑADO PARA TU DÍA A DÍA</span><span>DESLIZÁ PARA CONOCER MÁS ↓</span></div>
+</section>
+
+<section class="intro section" id="beneficios">
+  <div class="container intro-grid">
+    <div><p class="eyebrow"><span class="section-number">01</span> UNA MEJOR MANERA DE TRABAJAR</p><h2>Tu atención está en las personas.<br><em>La organización, en Turnero.</em></h2></div>
+    <div class="intro-aside"><p>Las tareas de todos los días, más simples. Una plataforma para acompañarte en la gestión de tu consultorio.</p><a class="text-link" href="#funcionalidades">Conocé las funcionalidades <span aria-hidden="true">↗</span></a></div>
+  </div>
+</section>
+
+<section class="features section" id="funcionalidades">
+  <div class="container">
+    <div class="section-heading"><div><p class="eyebrow"><span class="section-number">02</span> FUNCIONALIDADES</p><h2>Lo esencial, <em>en un solo lugar.</em></h2></div><p>Herramientas pensadas para acompañar el trabajo diario de tu consultorio.</p></div>
+    <div class="feature-grid">
+      <article class="feature-card"><span class="feature-icon" aria-hidden="true">▦</span><span class="feature-num">01</span><h3>Agenda y gestión de turnos</h3><p>Organizá los turnos de tu consultorio de forma simple.</p></article>
+      <article class="feature-card"><span class="feature-icon" aria-hidden="true">♙</span><span class="feature-num">02</span><h3>Gestión de pacientes</h3><p>Accedé a la información de tus pacientes desde un mismo lugar.</p></article>
+      <article class="feature-card"><span class="feature-icon" aria-hidden="true">✚</span><span class="feature-num">03</span><h3>Historial clínico</h3><p>Consultá el historial clínico para acompañar cada consulta.</p></article>
+      <article class="feature-card"><span class="feature-icon" aria-hidden="true">▣</span><span class="feature-num">04</span><h3>Desde distintos dispositivos</h3><p>Accedé a la plataforma desde distintos dispositivos.</p></article>
+      <article class="feature-card feature-card-wide"><span class="feature-icon" aria-hidden="true">↗</span><span class="feature-num">05</span><h3>Reservas de turnos online</h3><p>Una forma práctica de gestionar las reservas de turnos online.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="proof">
+  <div class="container proof-inner"><div><p class="eyebrow">EXPERIENCIA COMPROBADA</p><p class="proof-number">+500</p><p class="proof-label">pacientes registrados</p></div><p>Una herramienta creada para el trabajo real de los consultorios.</p><span class="proof-mark" aria-hidden="true">✳</span></div>
+</section>
+
+<section class="demo section" id="demo">
+  <div class="container demo-grid">
+    <div class="demo-art" aria-hidden="true"><div class="demo-art-inner"><span class="demo-spark">✳</span><span class="demo-art-label">TURNERO / DEMO</span><span class="demo-art-title">Conocé una<br>forma más simple.</span><span class="demo-art-arrow">↗</span></div></div>
+    <div class="demo-copy"><p class="eyebrow"><span class="section-number">03</span> CONOCÉ TURNERO</p><h2>Descubrilo<br><em>en acción.</em></h2><p>Explorá la demo interactiva y conocé cómo Turnero puede ayudarte a organizar tu consultorio.</p>
+      {{if .DemoURL}}<a class="button button-primary" href="{{.DemoURL}}">Probar demo gratuita <span aria-hidden="true">↗</span></a>{{else}}<p class="availability">La demo estará disponible próximamente.</p>{{end}}
+    </div>
+  </div>
+</section>
+
+<section class="plans section" id="modalidades">
+  <div class="container">
+    <div class="section-heading"><div><p class="eyebrow"><span class="section-number">04</span> MODALIDADES</p><h2>Una solución, <em>dos posibilidades.</em></h2></div><p>Elegí la modalidad que mejor se adapte a tu consultorio.</p></div>
+    <div class="plans-grid">
+      <article class="plan-card"><span class="plan-number">01 / SERVICIO</span><span class="plan-symbol" aria-hidden="true">☁</span><h3>Servicio administrado</h3><p>Una alternativa para contar con Turnero como servicio administrado.</p>{{if .ContactURL}}<a class="text-link" href="{{.ContactURL}}">Consultar modalidad ↗</a>{{else}}<a class="text-link" href="#contacto">Consultar modalidad ↗</a>{{end}}</article>
+      <article class="plan-card"><span class="plan-number">02 / INSTALACIÓN</span><span class="plan-symbol" aria-hidden="true">▧</span><h3>Instalación propia</h3><p>Una alternativa para implementar Turnero en una instalación propia.</p>{{if .ContactURL}}<a class="text-link" href="{{.ContactURL}}">Consultar modalidad ↗</a>{{else}}<a class="text-link" href="#contacto">Consultar modalidad ↗</a>{{end}}</article>
+    </div>
+  </div>
+</section>
+
+<section class="final-cta" id="contacto">
+  <div class="container final-inner"><div><p class="eyebrow">EMPECEMOS</p><h2>Una rutina más simple<br><em>empieza acá.</em></h2><p>Conocé Turnero y encontrá la modalidad ideal para tu consultorio.</p></div><div class="final-actions">{{if .ContactURL}}<a class="button button-light" href="{{.ContactURL}}">Solicitar implementación <span aria-hidden="true">↗</span></a>{{else}}<p>Contacto de implementación próximamente.</p>{{end}}{{if .DemoURL}}<a class="final-demo" href="{{.DemoURL}}">Probar demo gratuita →</a>{{else}}<a class="final-demo" href="#demo">Conocer la demo →</a>{{end}}</div></div>
+</section>
+{{end}}

@@ -1,0 +1,9 @@
+{{define "footer"}}
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a class="brand footer-brand" href="/" aria-label="Turnero, inicio"><span class="brand-mark" aria-hidden="true">t<span>.</span></span><span>turnero<small>por Rincon Software</small></span></a>
+    <p>Una solución de {{if .CompanyURL}}<a href="{{.CompanyURL}}">Rincon Software <span aria-hidden="true">↗</span></a>{{else}}Rincon Software{{end}}</p>
+    <a href="#contenido">Volver arriba ↑</a>
+  </div>
+</footer>
+{{end}}

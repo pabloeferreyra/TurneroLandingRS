@@ -1,0 +1,14 @@
+{{define "header"}}
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Turnero, inicio"><span class="brand-mark" aria-hidden="true">t<span>.</span></span><span>turnero<small>por Rincon Software</small></span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" hidden>Menú <span aria-hidden="true">☰</span></button>
+    <nav id="navigation" class="navigation" aria-label="Navegación principal">
+      <a href="#funcionalidades">Funcionalidades</a>
+      <a href="#demo">Demo</a>
+      <a href="#modalidades">Modalidades</a>
+      {{if .ContactURL}}<a class="nav-cta" href="{{.ContactURL}}">Hablemos <span aria-hidden="true">↗</span></a>{{else}}<a class="nav-cta" href="#contacto">Hablemos <span aria-hidden="true">↗</span></a>{{end}}
+    </nav>
+  </div>
+</header>
+{{end}}

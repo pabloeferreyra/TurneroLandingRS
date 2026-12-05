@@ -18,9 +18,13 @@ Sitio comercial independiente de Turnero, una solución de Rincon Software para 
 | `PORT` | Puerto HTTP | `8080` |
 | `TURNERO_DEMO_URL` | URL absoluta HTTP(S) de la demo | Sin definir |
 | `TURNERO_CONTACT_URL` | URL absoluta HTTP(S) para solicitar implementación | Sin definir |
+| `TURNERO_HERO_SCREENSHOT_URL` | URL absoluta HTTP(S) de una captura real para el Hero | Sin definir |
+| `TURNERO_FEATURES_SCREENSHOT_URL` | URL absoluta HTTP(S) de una captura real para Funcionalidades | Sin definir |
 | `RINCON_SOFTWARE_URL` | URL absoluta HTTP(S) de Rincon Software | `https://rinconsoftware.cloud` |
 
-Las URLs no admiten credenciales. Mientras la demo o el contacto no estén configurados, sus botones llevan a secciones que indican que el destino está pendiente. Configurá los destinos definitivos antes de publicar; no se utiliza el dominio de la aplicación productiva como demo ni como dominio de esta landing.
+Las URLs no admiten credenciales. Mientras la demo o el contacto no estén configurados, sus botones se muestran deshabilitados y la página indica explícitamente que el destino está pendiente, para que no parezcan funcionar sin hacerlo. Configurá los destinos definitivos antes de publicar; no se utiliza el dominio de la aplicación productiva como demo ni como dominio de esta landing.
+
+Las capturas son opcionales y deben ser imágenes reales de Turnero. Sin `TURNERO_HERO_SCREENSHOT_URL` el Hero mantiene la representación ilustrativa actual, rotulada como tal; sin `TURNERO_FEATURES_SCREENSHOT_URL` la sección de funcionalidades no muestra imagen. No se incluyen capturas de ejemplo para no presentar ilustraciones como pantallas reales.
 
 ## Desarrollo y verificación
 
@@ -43,6 +47,7 @@ docker build -t turnero-landing .
 docker run --rm -p 8080:8080 \
   -e TURNERO_DEMO_URL="https://ejemplo.com/demo" \
   -e TURNERO_CONTACT_URL="https://ejemplo.com/contacto" \
+  -e TURNERO_HERO_SCREENSHOT_URL="https://ejemplo.com/capturas/agenda.png" \
   turnero-landing
 ```
 

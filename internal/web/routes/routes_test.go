@@ -48,9 +48,16 @@ func TestConfiguredLinks(t *testing.T) {
 	}
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
-	if !strings.Contains(rec.Body.String(), `href="https://example.com/demo?a=1&amp;b=2"`) ||
-		!strings.Contains(rec.Body.String(), `href="https://example.com/contact"`) {
+	body := rec.Body.String()
+	if !strings.Contains(body, `href="https://example.com/demo?a=1&amp;b=2"`) ||
+		!strings.Contains(body, `href="https://example.com/contact"`) {
 		t.Fatal("configured links missing or not escaped")
+	}
+	if !strings.Contains(body, "Acceso inmediato, sin registro obligatorio.") {
+		t.Fatal("demo access conditions missing when the demo is configured")
+	}
+	if strings.Contains(body, "aria-disabled=\"true\"") {
+		t.Fatal("a call to action is still disabled although both destinations are configured")
 	}
 }
 
@@ -59,5 +66,54 @@ func TestInvalidURLs(t *testing.T) {
 		if _, err := New(assets.Files, handlers.Config{DemoURL: value}); err == nil {
 			t.Errorf("accepted URL %q", value)
 		}
+	}
+	if _, err := New(assets.Files, handlers.Config{HeroScreenshotURL: "data:image/png;base64,AAAA"}); err == nil {
+		t.Error("accepted a non-HTTP screenshot URL")
+	}
+}
+
+func TestPendingDestinations(t *testing.T) {
+	handler, err := New(assets.Files, handlers.Config{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
+	body := rec.Body.String()
+	for _, want := range []string{
+		"El acceso a la demo todavía no está configurado.",
+		"El contacto comercial todavía no está configurado.",
+		`aria-disabled="true"`,
+		"REPRESENTACIÓN ILUSTRATIVA",
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("body missing %q", want)
+		}
+	}
+	if strings.Contains(body, "próximamente") {
+		t.Error("body still announces the demo as coming soon")
+	}
+}
+
+func TestScreenshots(t *testing.T) {
+	handler, err := New(assets.Files, handlers.Config{
+		HeroScreenshotURL: "https://example.com/agenda.png", FeaturesScreenshotURL: "https://example.com/pacientes.png",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
+	body := rec.Body.String()
+	for _, want := range []string{
+		`<img src="https://example.com/agenda.png" alt="Captura de la agenda semanal de Turnero con turnos cargados"`,
+		`<img src="https://example.com/pacientes.png" alt="Captura de la pantalla de pacientes de Turnero"`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("body missing %q", want)
+		}
+	}
+	if strings.Contains(body, "REPRESENTACIÓN ILUSTRATIVA") {
+		t.Error("illustration is still labeled while a real capture is configured")
 	}
 }

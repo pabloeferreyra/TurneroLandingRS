@@ -25,7 +25,11 @@ func main() {
 		companyURL = "https://rinconsoftware.cloud"
 	}
 	handler, err := routes.New(assets.Files, handlers.Config{
-		DemoURL: os.Getenv("TURNERO_DEMO_URL"), ContactURL: os.Getenv("TURNERO_CONTACT_URL"), CompanyURL: companyURL,
+		DemoURL:               os.Getenv("TURNERO_DEMO_URL"),
+		ContactURL:            os.Getenv("TURNERO_CONTACT_URL"),
+		CompanyURL:            companyURL,
+		HeroScreenshotURL:     os.Getenv("TURNERO_HERO_SCREENSHOT_URL"),
+		FeaturesScreenshotURL: os.Getenv("TURNERO_FEATURES_SCREENSHOT_URL"),
 	})
 	if err != nil {
 		log.Fatal(err)

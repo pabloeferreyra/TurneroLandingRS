@@ -12,9 +12,11 @@ import (
 )
 
 type Config struct {
-	DemoURL    string
-	ContactURL string
-	CompanyURL string
+	DemoURL               string
+	ContactURL            string
+	CompanyURL            string
+	HeroScreenshotURL     string
+	FeaturesScreenshotURL string
 }
 
 func validURL(value string) bool {
@@ -26,7 +28,8 @@ func validURL(value string) bool {
 func (c Config) Validate() error {
 	for name, value := range map[string]string{
 		"TURNERO_DEMO_URL": c.DemoURL, "TURNERO_CONTACT_URL": c.ContactURL, "RINCON_SOFTWARE_URL": c.CompanyURL,
-	} {
+		"TURNERO_HERO_SCREENSHOT_URL": c.HeroScreenshotURL, "TURNERO_FEATURES_SCREENSHOT_URL": c.FeaturesScreenshotURL,
+	}{
 		if value != "" && (!validURL(value) || strings.TrimSpace(value) != value) {
 			return fmt.Errorf("invalid %s: expected an absolute HTTP or HTTPS URL without credentials", name)
 		}

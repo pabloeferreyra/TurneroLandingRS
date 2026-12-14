@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"path"
 	"strings"
 )
 
@@ -17,6 +18,7 @@ type Config struct {
 	CompanyURL            string
 	HeroScreenshotURL     string
 	FeaturesScreenshotURL string
+	BasePath              string
 }
 
 func validURL(value string) bool {
@@ -42,7 +44,41 @@ func (c Config) Validate() error {
 			return fmt.Errorf("invalid %s: expected an absolute HTTP or HTTPS URL without credentials", name)
 		}
 	}
-	return nil
+	_, err := NormalizeBasePath(c.BasePath)
+	return err
+}
+
+// NormalizeBasePath returns "" for the root or a cleaned "/prefix" otherwise.
+func NormalizeBasePath(value string) (string, error) {
+	if value == "" || value == "/" {
+		return "", nil
+	}
+	for _, r := range value {
+		if r < 0x20 || r == 0x7f || r == '?' || r == '#' || r == '\\' || r == '%' || r == ' ' {
+			return "", fmt.Errorf("invalid BASE_PATH: unsupported character %q", r)
+		}
+	}
+	for _, seg := range strings.Split(value, "/") {
+		if seg == ".." || seg == "." {
+			return "", fmt.Errorf("invalid BASE_PATH: path traversal is not allowed")
+		}
+	}
+	if !strings.HasPrefix(value, "/") {
+		value = "/" + value
+	}
+	cleaned := path.Clean(value)
+	if cleaned == "/" {
+		return "", nil
+	}
+	return cleaned, nil
+}
+
+// joinBase prefixes an absolute application path with the base path.
+func joinBase(base, p string) string {
+	if !strings.HasPrefix(p, "/") {
+		p = "/" + p
+	}
+	return base + p
 }
 
 type Handler struct {
@@ -54,7 +90,29 @@ func New(files fs.FS, config Config) (*Handler, error) {
 	if err := config.Validate(); err != nil {
 		return nil, err
 	}
-	t, err := template.ParseFS(files, "web/templates/layouts/*.html", "web/templates/pages/*.html", "web/templates/partials/*.html")
+	base, err := NormalizeBasePath(config.BasePath)
+	if err != nil {
+		return nil, err
+	}
+	config.BasePath = base
+	funcs := template.FuncMap{
+		// url builds an internal link; "/" becomes the base path root with a trailing slash.
+		"url": func(p string) string {
+			if p == "/" {
+				return base + "/"
+			}
+			return joinBase(base, p)
+		},
+		"static": func(p string) string { return joinBase(base, "/static/"+strings.TrimPrefix(p, "/")) },
+		// asset leaves external URLs untouched and prefixes local absolute paths.
+		"asset": func(p string) string {
+			if strings.HasPrefix(p, "/") {
+				return joinBase(base, p)
+			}
+			return p
+		},
+	}
+	t, err := template.New("").Funcs(funcs).ParseFS(files, "web/templates/layouts/*.html", "web/templates/pages/*.html", "web/templates/partials/*.html")
 	if err != nil {
 		return nil, err
 	}

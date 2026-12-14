@@ -21,6 +21,7 @@ Sitio comercial independiente de Turnero, una solución de Rincon Software para 
 | `TURNERO_HERO_SCREENSHOT_URL` | URL HTTP(S) o ruta `/static/` de una captura real para el Hero | `/static/images/turnero-panel-general.png` |
 | `TURNERO_FEATURES_SCREENSHOT_URL` | URL absoluta HTTP(S) de una captura real para Funcionalidades | Sin definir |
 | `RINCON_SOFTWARE_URL` | URL absoluta HTTP(S) de Rincon Software | `https://rinconsoftware.cloud` |
+| `BASE_PATH` | Prefijo público cuando se publica bajo un subpath (el proxy debe quitarlo antes de llegar a la app) | vacío (`/`); ej. `/Turnero` |
 
 Las URLs no admiten credenciales. Mientras la demo o el contacto no estén configurados, sus botones se muestran deshabilitados y la página indica explícitamente que el destino está pendiente, para que no parezcan funcionar sin hacerlo. Configurá los destinos definitivos antes de publicar; no se utiliza el dominio de la aplicación productiva como demo ni como dominio de esta landing.
 

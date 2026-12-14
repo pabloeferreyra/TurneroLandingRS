@@ -120,3 +120,57 @@ func TestScreenshots(t *testing.T) {
 		t.Error("illustration is still labeled while a real capture is configured")
 	}
 }
+
+func TestBasePath(t *testing.T) {
+	for _, bad := range []string{"/a/../b", "/..", "/a?x=1", "/a#f", "/a\nb", "/a\x00", "/a\\b", "/a b", "/a%2e%2e"} {
+		if _, err := New(assets.Files, handlers.Config{BasePath: bad}); err == nil {
+			t.Errorf("accepted BASE_PATH %q", bad)
+		}
+	}
+	for in, want := range map[string]string{"": "", "/": "", "/Turnero": "/Turnero", "Turnero/": "/Turnero", "//Turnero//": "/Turnero", "/a//b": "/a/b"} {
+		got, err := handlers.NormalizeBasePath(in)
+		if err != nil || got != want {
+			t.Errorf("NormalizeBasePath(%q) = %q, %v; want %q", in, got, err, want)
+		}
+	}
+}
+
+func TestBasePathRendering(t *testing.T) {
+	for _, tt := range []struct{ base, prefix string }{{"", ""}, {"/Turnero", "/Turnero"}} {
+		handler, err := New(assets.Files, handlers.Config{BasePath: tt.base, HeroScreenshotURL: "/static/images/turnero-panel-general.png"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		// The proxy strips the prefix, so the app always receives "/".
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
+		body := rec.Body.String()
+		if rec.Code != 200 {
+			t.Fatalf("base %q: status %d", tt.base, rec.Code)
+		}
+		for _, want := range []string{
+			`href="` + tt.prefix + `/static/images/favicon.svg"`,
+			`href="` + tt.prefix + `/static/css/style.css"`,
+			`src="` + tt.prefix + `/static/js/main.js"`,
+			`<a class="brand" href="` + tt.prefix + `/"`,
+			`<a class="brand footer-brand" href="` + tt.prefix + `/"`,
+			`src="` + tt.prefix + `/static/images/turnero-panel-general.png"`,
+		} {
+			if !strings.Contains(body, want) {
+				t.Errorf("base %q: body missing %q", tt.base, want)
+			}
+		}
+		for _, bad := range []string{`href="/static/`, `src="/static/`, `href="/"`} {
+			if tt.prefix != "" && strings.Contains(body, bad) {
+				t.Errorf("base %q: body contains unprefixed %q", tt.base, bad)
+			}
+		}
+		for _, p := range []string{"/static/css/style.css", "/static/js/main.js", "/static/images/favicon.svg"} {
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, httptest.NewRequest("GET", p, nil))
+			if rec.Code != 200 {
+				t.Errorf("base %q: %s status %d", tt.base, p, rec.Code)
+			}
+		}
+	}
+}

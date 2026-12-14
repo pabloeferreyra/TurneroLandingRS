@@ -16,7 +16,7 @@
     </div>
     <div class="hero-visual"{{if not .HeroScreenshotURL}} aria-hidden="true"{{end}}>
       <div class="visual-caption" aria-hidden="true"><span>{{if .HeroScreenshotURL}}TURNERO EN USO{{else}}REPRESENTACIÓN ILUSTRATIVA{{end}}</span><span>01 / 05</span></div>
-      {{if .HeroScreenshotURL}}<figure class="app-shot"><img src="{{.HeroScreenshotURL}}" alt="Captura de la agenda semanal de Turnero con turnos cargados" fetchpriority="high" decoding="async"></figure>{{else}}
+      {{if .HeroScreenshotURL}}<figure class="app-shot"><img src="{{asset .HeroScreenshotURL}}" alt="Captura de la agenda semanal de Turnero con turnos cargados" fetchpriority="high" decoding="async"></figure>{{else}}
       <div class="app-window">
         <div class="app-top"><span class="app-logo">t<span>.</span></span><span>turnero</span><span class="app-top-right">● &nbsp; ● &nbsp; ●</span></div>
         <div class="app-body">
@@ -58,7 +58,7 @@
       <article class="feature-card"><span class="feature-icon" aria-hidden="true">▣</span><span class="feature-num">04</span><h3>Desde distintos dispositivos</h3><p>Accedé a la plataforma desde distintos dispositivos.</p></article>
       <article class="feature-card feature-card-wide"><span class="feature-icon" aria-hidden="true">↗</span><span class="feature-num">05</span><h3>Reservas de turnos online</h3><p>Una forma práctica de gestionar las reservas de turnos online.</p></article>
     </div>
-    {{if .FeaturesScreenshotURL}}<figure class="feature-shot"><img src="{{.FeaturesScreenshotURL}}" alt="Captura de la pantalla de pacientes de Turnero" loading="lazy" decoding="async"><figcaption>Captura real de Turnero.</figcaption></figure>{{end}}
+    {{if .FeaturesScreenshotURL}}<figure class="feature-shot"><img src="{{asset .FeaturesScreenshotURL}}" alt="Captura de la pantalla de pacientes de Turnero" loading="lazy" decoding="async"><figcaption>Captura real de Turnero.</figcaption></figure>{{end}}
   </div>
 </section>
 

@@ -31,6 +31,7 @@ func main() {
 		HeroScreenshotURL:     os.Getenv("TURNERO_HERO_SCREENSHOT_URL"),
 		FeaturesScreenshotURL: os.Getenv("TURNERO_FEATURES_SCREENSHOT_URL"),
 		BasePath:              os.Getenv("BASE_PATH"),
+		SiteURL:               os.Getenv("SITE_URL"),
 	})
 	if err != nil {
 		log.Fatal(err)

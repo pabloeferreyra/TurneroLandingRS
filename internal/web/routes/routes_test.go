@@ -1,6 +1,8 @@
 package routes
 
 import (
+	"encoding/json"
+	"encoding/xml"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -19,7 +21,7 @@ func TestRoutes(t *testing.T) {
 		status       int
 		contains     string
 	}{
-		{"GET", "/", 200, "<title>Turnero | Tu consultorio, mejor organizado</title>"},
+		{"GET", "/", 200, "<title>Turnero | Software de gestión de turnos para consultorios médicos</title>"},
 		{"GET", "/health", 200, "ok\n"},
 		{"HEAD", "/health", 200, ""},
 		{"POST", "/", 405, "Method not allowed"},
@@ -172,5 +174,110 @@ func TestBasePathRendering(t *testing.T) {
 				t.Errorf("base %q: %s status %d", tt.base, p, rec.Code)
 			}
 		}
+	}
+}
+
+func TestSEO(t *testing.T) {
+	for _, tt := range []struct{ base, canonical string }{
+		{"", "https://rinconsoftware.cloud/"},
+		{"/Turnero", "https://rinconsoftware.cloud/Turnero/"},
+	} {
+		handler, err := New(assets.Files, handlers.Config{BasePath: tt.base, CompanyURL: "https://rinconsoftware.cloud"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
+		body := rec.Body.String()
+		for _, want := range []string{
+			`<html lang="es-AR">`,
+			`<link rel="canonical" href="` + tt.canonical + `">`,
+			`<meta property="og:url" content="` + tt.canonical + `">`,
+			`<meta property="og:image" content="` + tt.canonical + `static/images/turnero-panel-general.png">`,
+			`<meta name="twitter:image" content="` + tt.canonical + `static/images/turnero-panel-general.png">`,
+			`<meta name="twitter:card" content="summary_large_image">`,
+			`<meta property="og:locale" content="es_AR">`,
+			`<meta property="og:image:width" content="1646">`,
+			`<meta name="description" content="Organizá los turnos, pacientes y consultas de tu consultorio con Turnero.`,
+		} {
+			if !strings.Contains(body, want) {
+				t.Errorf("base %q: body missing %q", tt.base, want)
+			}
+		}
+
+		const open = `<script type="application/ld+json">`
+		i := strings.Index(body, open)
+		if i < 0 {
+			t.Fatal("JSON-LD missing")
+		}
+		raw := body[i+len(open):]
+		raw = raw[:strings.Index(raw, "</script>")]
+		var ld struct {
+			Context string           `json:"@context"`
+			Graph   []map[string]any `json:"@graph"`
+		}
+		if err := json.Unmarshal([]byte(raw), &ld); err != nil {
+			t.Fatalf("invalid JSON-LD: %v", err)
+		}
+		if ld.Context != "https://schema.org" || len(ld.Graph) != 2 {
+			t.Fatalf("unexpected JSON-LD: %s", raw)
+		}
+		if ld.Graph[0]["@type"] != "SoftwareApplication" || ld.Graph[0]["url"] != tt.canonical || ld.Graph[0]["name"] != "Turnero" {
+			t.Errorf("bad SoftwareApplication: %v", ld.Graph[0])
+		}
+		if ld.Graph[1]["@type"] != "Organization" || ld.Graph[1]["name"] != "Rincon Software" {
+			t.Errorf("bad Organization: %v", ld.Graph[1])
+		}
+		for _, banned := range []string{"offers", "aggregateRating", "review", "price"} {
+			if _, ok := ld.Graph[0][banned]; ok {
+				t.Errorf("JSON-LD contains unverifiable %q", banned)
+			}
+		}
+
+		rec = httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequest("GET", "/sitemap.xml", nil))
+		if rec.Code != 200 || !strings.HasPrefix(rec.Header().Get("Content-Type"), "application/xml") {
+			t.Fatalf("sitemap: status %d, type %q", rec.Code, rec.Header().Get("Content-Type"))
+		}
+		var sm struct {
+			URLs []string `xml:"url>loc"`
+		}
+		if err := xml.Unmarshal(rec.Body.Bytes(), &sm); err != nil || len(sm.URLs) != 1 || sm.URLs[0] != tt.canonical {
+			t.Errorf("base %q: sitemap %q, err %v", tt.base, rec.Body.String(), err)
+		}
+		rec = httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequest("POST", "/sitemap.xml", nil))
+		if rec.Code != 405 {
+			t.Errorf("POST sitemap: status %d", rec.Code)
+		}
+	}
+}
+
+func TestSiteURL(t *testing.T) {
+	for _, bad := range []string{"rinconsoftware.cloud", "https://x.com/path", "https://x.com?a=1", "javascript:alert(1)"} {
+		if _, err := New(assets.Files, handlers.Config{SiteURL: bad}); err == nil {
+			t.Errorf("accepted SITE_URL %q", bad)
+		}
+	}
+	handler, err := New(assets.Files, handlers.Config{SiteURL: "https://ejemplo.com/", BasePath: "/Turnero"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
+	if !strings.Contains(rec.Body.String(), `<link rel="canonical" href="https://ejemplo.com/Turnero/">`) {
+		t.Error("canonical ignores SITE_URL")
+	}
+}
+
+func TestHeroImageDimensions(t *testing.T) {
+	handler, err := New(assets.Files, handlers.Config{BasePath: "/Turnero", HeroScreenshotURL: "/static/images/turnero-panel-general.png"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
+	if !strings.Contains(rec.Body.String(), `src="/Turnero/static/images/turnero-panel-general.png" alt="Captura de la agenda semanal de Turnero con turnos cargados" width="1646" height="459"`) {
+		t.Error("hero image missing prefixed src or dimensions")
 	}
 }

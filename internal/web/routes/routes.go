@@ -19,6 +19,7 @@ func New(files fs.FS, config handlers.Config) (http.Handler, error) {
 	mux := http.NewServeMux()
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.FS(static))))
 	mux.HandleFunc("/health", handlers.Health)
+	mux.HandleFunc("/sitemap.xml", home.Sitemap)
 	mux.HandleFunc("/", home.Home)
 	return mux, nil
 }

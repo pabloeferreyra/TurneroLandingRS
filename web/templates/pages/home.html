@@ -2,21 +2,21 @@
 <section class="hero">
   <div class="container hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="eyebrow-dot"></span> SOFTWARE PARA CONSULTORIOS</p>
+      <p class="eyebrow"><span class="eyebrow-dot"></span> SOFTWARE PARA CONSULTORIOS MÉDICOS</p>
       <h1>Tu consultorio,<br><em>mejor organizado.</em></h1>
       <p class="hero-lead">Más tiempo para tus pacientes.<br>Menos tiempo administrando.</p>
-      <p class="hero-description">Gestioná turnos, pacientes y consultas desde una única plataforma. Simplificá tu rutina con herramientas pensadas para el trabajo diario de tu consultorio.</p>
+      <p class="hero-description">Gestioná turnos médicos, pacientes y consultas desde una única plataforma. Simplificá tu rutina con herramientas pensadas para el trabajo diario de tu consultorio.</p>
       <div class="actions">
         {{if .DemoURL}}<a class="button button-primary" href="{{.DemoURL}}">Probar demo gratuita <span aria-hidden="true">↗</span></a>{{else}}<span class="button button-primary button-unavailable" aria-disabled="true">Probar demo gratuita</span>{{end}}
         {{if .ContactURL}}<a class="button button-outline" href="{{.ContactURL}}">Solicitar implementación <span aria-hidden="true">→</span></a>{{else}}<span class="button button-outline button-unavailable" aria-disabled="true">Solicitar implementación</span>{{end}}
       </div>
       {{if not .DemoURL}}<p class="pending-note">La demo todavía no está habilitada: falta configurar el enlace de acceso.</p>{{end}}
       {{if not .ContactURL}}<p class="pending-note">El contacto comercial todavía no está configurado.</p>{{end}}
-      <p class="hero-note"><span aria-hidden="true">✳</span> Pensado para profesionales y consultorios pequeños.</p>
+      <p class="hero-note"><span aria-hidden="true">✳</span> Pensado para profesionales de la salud y consultorios pequeños.</p>
     </div>
     <div class="hero-visual"{{if not .HeroScreenshotURL}} aria-hidden="true"{{end}}>
       <div class="visual-caption" aria-hidden="true"><span>{{if .HeroScreenshotURL}}TURNERO EN USO{{else}}REPRESENTACIÓN ILUSTRATIVA{{end}}</span><span>01 / 05</span></div>
-      {{if .HeroScreenshotURL}}<figure class="app-shot"><img src="{{asset .HeroScreenshotURL}}" alt="Captura de la agenda semanal de Turnero con turnos cargados" fetchpriority="high" decoding="async"></figure>{{else}}
+      {{if .HeroScreenshotURL}}<figure class="app-shot"><img src="{{asset .HeroScreenshotURL}}" alt="Captura de la agenda semanal de Turnero con turnos cargados" {{imgSize .HeroScreenshotURL}} fetchpriority="high" decoding="async"></figure>{{else}}
       <div class="app-window">
         <div class="app-top"><span class="app-logo">t<span>.</span></span><span>turnero</span><span class="app-top-right">● &nbsp; ● &nbsp; ●</span></div>
         <div class="app-body">
@@ -52,13 +52,13 @@
   <div class="container">
     <div class="section-heading"><div><p class="eyebrow"><span class="section-number">02</span> FUNCIONALIDADES</p><h2 id="features-title">Lo esencial, <em>en un solo lugar.</em></h2></div><p>Herramientas pensadas para acompañar el trabajo diario de tu consultorio.</p></div>
     <div class="feature-grid">
-      <article class="feature-card"><span class="feature-icon" aria-hidden="true">▦</span><span class="feature-num">01</span><h3>Agenda y gestión de turnos</h3><p>Organizá los turnos de tu consultorio de forma simple.</p></article>
+      <article class="feature-card"><span class="feature-icon" aria-hidden="true">▦</span><span class="feature-num">01</span><h3>Agenda médica y gestión de turnos</h3><p>Organizá los turnos de tu consultorio de forma simple.</p></article>
       <article class="feature-card"><span class="feature-icon" aria-hidden="true">♙</span><span class="feature-num">02</span><h3>Gestión de pacientes</h3><p>Accedé a la información de tus pacientes desde un mismo lugar.</p></article>
       <article class="feature-card"><span class="feature-icon" aria-hidden="true">✚</span><span class="feature-num">03</span><h3>Historial clínico</h3><p>Consultá el historial clínico para acompañar cada consulta.</p></article>
       <article class="feature-card"><span class="feature-icon" aria-hidden="true">▣</span><span class="feature-num">04</span><h3>Desde distintos dispositivos</h3><p>Accedé a la plataforma desde distintos dispositivos.</p></article>
       <article class="feature-card feature-card-wide"><span class="feature-icon" aria-hidden="true">↗</span><span class="feature-num">05</span><h3>Reservas de turnos online</h3><p>Una forma práctica de gestionar las reservas de turnos online.</p></article>
     </div>
-    {{if .FeaturesScreenshotURL}}<figure class="feature-shot"><img src="{{asset .FeaturesScreenshotURL}}" alt="Captura de la pantalla de pacientes de Turnero" loading="lazy" decoding="async"><figcaption>Captura real de Turnero.</figcaption></figure>{{end}}
+    {{if .FeaturesScreenshotURL}}<figure class="feature-shot"><img src="{{asset .FeaturesScreenshotURL}}" alt="Captura de la pantalla de pacientes de Turnero" {{imgSize .FeaturesScreenshotURL}} loading="lazy" decoding="async"><figcaption>Captura real de Turnero.</figcaption></figure>{{end}}
   </div>
 </section>
 

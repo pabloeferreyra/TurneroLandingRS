@@ -1,20 +1,31 @@
 {{define "layout"}}<!doctype html>
-<html lang="es">
+<html lang="es-AR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Turnero | Tu consultorio, mejor organizado</title>
-  <meta name="description" content="Gestioná turnos, pacientes y consultas desde una única plataforma con Turnero, de Rincon Software.">
+  <title>{{title}}</title>
+  <meta name="description" content="{{summary}}">
+  <link rel="canonical" href="{{canonical}}">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Turnero">
   <meta property="og:locale" content="es_AR">
-  <meta property="og:title" content="Turnero | Tu consultorio, mejor organizado">
-  <meta property="og:description" content="Más tiempo para tus pacientes. Menos tiempo administrando.">
-  {{if .HeroScreenshotURL}}<meta property="og:image" content="{{asset .HeroScreenshotURL}}">
-  <meta name="twitter:card" content="summary_large_image">{{else}}<meta name="twitter:card" content="summary">{{end}}
+  <meta property="og:url" content="{{canonical}}">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{summary}}">
+  <meta property="og:image" content="{{ogImage}}">{{with ogImageSize}}{{if index . 0}}
+  <meta property="og:image:width" content="{{index . 0}}">
+  <meta property="og:image:height" content="{{index . 1}}">{{end}}{{end}}
+  <meta property="og:image:alt" content="Panel de Turnero con la agenda de turnos de un consultorio">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{title}}">
+  <meta name="twitter:description" content="{{summary}}">
+  <meta name="twitter:image" content="{{ogImage}}">
+  <meta name="twitter:image:alt" content="Panel de Turnero con la agenda de turnos de un consultorio">
   <meta name="theme-color" content="#102b46">
   <link rel="icon" href="{{static "images/favicon.svg"}}" type="image/svg+xml">
   <link rel="stylesheet" href="{{static "css/style.css"}}">
+  <script type="application/ld+json">{{jsonld}}</script>
   <script src="{{static "js/main.js"}}" defer></script>
 </head>
 <body>

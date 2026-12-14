@@ -2,8 +2,12 @@ package handlers
 
 import (
 	"bytes"
+	"encoding/json"
+	"encoding/xml"
 	"fmt"
 	"html/template"
+	"image"
+	_ "image/png"
 	"io/fs"
 	"log"
 	"net/http"
@@ -19,6 +23,7 @@ type Config struct {
 	HeroScreenshotURL     string
 	FeaturesScreenshotURL string
 	BasePath              string
+	SiteURL               string
 }
 
 func validURL(value string) bool {
@@ -44,8 +49,96 @@ func (c Config) Validate() error {
 			return fmt.Errorf("invalid %s: expected an absolute HTTP or HTTPS URL without credentials", name)
 		}
 	}
-	_, err := NormalizeBasePath(c.BasePath)
-	return err
+	if _, err := NormalizeBasePath(c.BasePath); err != nil {
+		return err
+	}
+	if c.SiteURL != "" {
+		u, err := url.Parse(c.SiteURL)
+		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil ||
+			(u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.Fragment != "" || strings.TrimSpace(c.SiteURL) != c.SiteURL {
+			return fmt.Errorf("invalid SITE_URL: expected an origin such as https://example.com")
+		}
+	}
+	return nil
+}
+
+const (
+	pageTitle       = "Turnero | Software de gestión de turnos para consultorios médicos"
+	pageDescription = "Organizá los turnos, pacientes y consultas de tu consultorio con Turnero. Una plataforma de gestión médica diseñada para simplificar el trabajo diario de profesionales y consultorios."
+	defaultOGImage  = "/static/images/turnero-panel-general.png"
+)
+
+// canonicalURL is the public, absolute address of the landing, including BASE_PATH.
+func canonicalURL(config Config) string {
+	return strings.TrimRight(config.SiteURL, "/") + config.BasePath + "/"
+}
+
+func absoluteURL(config Config, p string) string {
+	if strings.HasPrefix(p, "/") {
+		return strings.TrimRight(config.SiteURL, "/") + joinBase(config.BasePath, p)
+	}
+	return p
+}
+
+func imageSize(files fs.FS, p string) (int, int) {
+	if !strings.HasPrefix(p, "/static/") || strings.Contains(p, "..") {
+		return 0, 0
+	}
+	f, err := files.Open(strings.TrimPrefix(p, "/"))
+	if err != nil {
+		return 0, 0
+	}
+	defer f.Close()
+	cfg, _, err := image.DecodeConfig(f)
+	if err != nil {
+		return 0, 0
+	}
+	return cfg.Width, cfg.Height
+}
+
+func jsonLD(config Config) (template.JS, error) {
+	org := map[string]any{"@type": "Organization", "@id": canonicalURL(config) + "#organization", "name": "Rincon Software"}
+	if config.CompanyURL != "" {
+		org["url"] = config.CompanyURL
+	}
+	app := map[string]any{
+		"@type":               "SoftwareApplication",
+		"@id":                 canonicalURL(config) + "#software",
+		"name":                "Turnero",
+		"url":                 canonicalURL(config),
+		"description":         pageDescription,
+		"applicationCategory": "BusinessApplication",
+		"inLanguage":          "es-AR",
+		"publisher":           map[string]any{"@id": canonicalURL(config) + "#organization"},
+	}
+	b, err := json.Marshal(map[string]any{"@context": "https://schema.org", "@graph": []any{app, org}})
+	return template.JS(b), err
+}
+
+type urlSet struct {
+	XMLName xml.Name `xml:"urlset"`
+	Xmlns   string   `xml:"xmlns,attr"`
+	URLs    []string `xml:"url>loc"`
+}
+
+// Sitemap publishes only the canonical landing URL.
+func (h *Handler) Sitemap(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		w.Header().Set("Allow", "GET, HEAD")
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	body, err := xml.MarshalIndent(urlSet{Xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9", URLs: []string{canonicalURL(h.config)}}, "", "  ")
+	if err != nil {
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/xml; charset=utf-8")
+	if r.Method == http.MethodGet {
+		_, _ = w.Write([]byte(xml.Header))
+		_, _ = w.Write(body)
+		_, _ = w.Write([]byte("\n"))
+	}
 }
 
 // NormalizeBasePath returns "" for the root or a cleaned "/prefix" otherwise.
@@ -95,6 +188,13 @@ func New(files fs.FS, config Config) (*Handler, error) {
 		return nil, err
 	}
 	config.BasePath = base
+	if config.SiteURL == "" {
+		config.SiteURL = "https://rinconsoftware.cloud"
+	}
+	ld, err := jsonLD(config)
+	if err != nil {
+		return nil, err
+	}
 	funcs := template.FuncMap{
 		// url builds an internal link; "/" becomes the base path root with a trailing slash.
 		"url": func(p string) string {
@@ -103,7 +203,31 @@ func New(files fs.FS, config Config) (*Handler, error) {
 			}
 			return joinBase(base, p)
 		},
-		"static": func(p string) string { return joinBase(base, "/static/"+strings.TrimPrefix(p, "/")) },
+		"static":    func(p string) string { return joinBase(base, "/static/"+strings.TrimPrefix(p, "/")) },
+		"canonical": func() string { return canonicalURL(config) },
+		"title":     func() string { return pageTitle },
+		"summary":   func() string { return pageDescription },
+		"jsonld":    func() template.JS { return ld },
+		// ogImage prefers the configured capture and falls back to the bundled one.
+		"ogImage": func() string {
+			if config.HeroScreenshotURL != "" {
+				return absoluteURL(config, config.HeroScreenshotURL)
+			}
+			return absoluteURL(config, defaultOGImage)
+		},
+		"ogImageSize": func() [2]int {
+			w, h := imageSize(files, defaultOGImage)
+			if config.HeroScreenshotURL != "" {
+				w, h = imageSize(files, config.HeroScreenshotURL)
+			}
+			return [2]int{w, h}
+		},
+		"imgSize": func(p string) template.HTMLAttr {
+			if w, h := imageSize(files, p); w > 0 {
+				return template.HTMLAttr(fmt.Sprintf(`width="%d" height="%d"`, w, h))
+			}
+			return ""
+		},
 		// asset leaves external URLs untouched and prefixes local absolute paths.
 		"asset": func(p string) string {
 			if strings.HasPrefix(p, "/") {

@@ -67,6 +67,9 @@ func TestInvalidURLs(t *testing.T) {
 			t.Errorf("accepted URL %q", value)
 		}
 	}
+	if _, err := New(assets.Files, handlers.Config{HeroScreenshotURL: "/static/images/turnero-panel-general.png"}); err != nil {
+		t.Errorf("rejected bundled screenshot path: %v", err)
+	}
 	if _, err := New(assets.Files, handlers.Config{HeroScreenshotURL: "data:image/png;base64,AAAA"}); err == nil {
 		t.Error("accepted a non-HTTP screenshot URL")
 	}

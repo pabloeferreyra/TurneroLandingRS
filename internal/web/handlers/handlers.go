@@ -24,13 +24,21 @@ func validURL(value string) bool {
 	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != "" && u.User == nil
 }
 
+func validScreenshotURL(value string) bool {
+	return validURL(value) || (strings.HasPrefix(value, "/static/") && !strings.Contains(value, ".."))
+}
+
 // Validate rejects unsafe or incomplete link destinations before serving requests.
 func (c Config) Validate() error {
 	for name, value := range map[string]string{
 		"TURNERO_DEMO_URL": c.DemoURL, "TURNERO_CONTACT_URL": c.ContactURL, "RINCON_SOFTWARE_URL": c.CompanyURL,
 		"TURNERO_HERO_SCREENSHOT_URL": c.HeroScreenshotURL, "TURNERO_FEATURES_SCREENSHOT_URL": c.FeaturesScreenshotURL,
-	}{
-		if value != "" && (!validURL(value) || strings.TrimSpace(value) != value) {
+	} {
+		valid := validURL(value)
+		if name == "TURNERO_HERO_SCREENSHOT_URL" || name == "TURNERO_FEATURES_SCREENSHOT_URL" {
+			valid = validScreenshotURL(value)
+		}
+		if value != "" && (!valid || strings.TrimSpace(value) != value) {
 			return fmt.Errorf("invalid %s: expected an absolute HTTP or HTTPS URL without credentials", name)
 		}
 	}
